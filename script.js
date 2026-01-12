@@ -1,6 +1,36 @@
 (async () => {
   const URL = "my_model/"; // je Teachable Machine model
 
+  const startBtn = document.getElementById("startBtn");
+
+  startBtn.addEventListener("click", async () => {
+    startBtn.style.display = "none"; // knop verdwijnt
+
+    // --- Webcam setup ---
+    try {
+      webcam = new tmImage.Webcam(400, 300, true, { facingMode: "user" });
+      await webcam.setup();
+      await webcam.play();
+      document.getElementById("webcam-container").appendChild(webcam.canvas);
+      console.log("Webcam ready!");
+    } catch (err) {
+      console.error("Webcam initialization failed:", err);
+      return;
+    }
+
+    // --- Model laden ---
+    try {
+      model = await tmImage.load(URL + "model.json", URL + "metadata.json");
+      console.log("Model loaded!");
+    } catch (err) {
+      console.error("Model loading failed:", err);
+      return;
+    }
+
+    // Start de detectielus
+    loop();
+  });
+
   const images = {
     Boos: "my_images/Ogen-emotie-boos.png",
     Verdrietig: "my_images/Ogen-emotie-verdrietig.png",
